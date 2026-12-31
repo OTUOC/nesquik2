@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz aniversário, Nesquik!</title>
+<meta name="claude:search" content="Festa de aniversário interativa para Nesquik: abrir um envelope, ler a cartinha, apagar as velas do bolo e ver fogos. Tem música, confete e balões que estouram.">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg1:#ffe45c;--bg2:#ffb02e;--ink:#4a2414;--pink:#d92d62;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg1:#4a2150;--bg2:#1d0c1f;--ink:#ffe45c}}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 30%,var(--bg1),var(--bg2)) fixed;color:var(--ink);font-family:Nunito,system-ui,sans-serif;display:grid;place-items:center;padding:80px 20px 40px;text-align:center;overflow-x:hidden}
+h1,h2{font-family:Chewy,cursive;font-weight:400;line-height:1.1}
+h1{font-size:clamp(2.6rem,12vw,4.6rem);margin-bottom:70px}
+h2{font-size:clamp(2rem,9vw,2.8rem);margin-bottom:20px}
+.tela{display:none;width:min(500px,100%);position:relative;z-index:1}
+.tela.on{display:block;animation:entra .8s cubic-bezier(.2,1.4,.4,1)}
+#bandeirinhas{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;pointer-events:none;border-top:3px solid var(--ink)}
+#bandeirinhas i{flex:1;height:38px;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:balanca 2s ease-in-out infinite alternate}
+#env{width:min(330px,84vw);aspect-ratio:3/2;border:0;background:#54230f;border-radius:16px;position:relative;cursor:pointer;display:block;margin:0 auto 30px;perspective:900px;box-shadow:0 22px 40px #0005;animation:flutua 2.4s ease-in-out infinite}
+.papel{position:absolute;inset:12% 8%;background:#fff8e7;border-radius:8px;font-size:2.6rem;display:grid;place-items:center;transition:transform .7s .5s}
+.frente{position:absolute;inset:0;background:linear-gradient(#8a4324,#6b3018);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);border-radius:16px;z-index:2}
+.aba{position:absolute;inset:0 0 40% 0;background:#a5542f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s,z-index 0s .25s;z-index:3}
+.selo{position:absolute;left:50%;top:58%;translate:-50% -50%;width:66px;height:66px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:1.8rem;z-index:4;box-shadow:0 0 0 6px #ffffff40;animation:pulsa 1.2s infinite}
+#env.open{animation:none}
+#env.open .aba{transform:rotateX(180deg);z-index:0}
+#env.open .selo{display:none}
+#env.open .papel{transform:translateY(-65%)}
+.carta{background:#fff8e7;color:#4a2414;border-radius:24px;padding:32px 24px;border:5px solid #4a2414;box-shadow:10px 10px 0 var(--pink)}
+.carta p{font-size:1.15rem;line-height:1.7;text-align:left}
+.carta p span{opacity:0;animation:aparece .5s forwards}
+.btn{margin-top:28px;font:800 1.05rem Nunito,sans-serif;background:var(--pink);color:#fff;border:0;border-radius:99px;padding:15px 28px;cursor:pointer;box-shadow:0 5px 0 #0004}
+.btn:active{translate:0 4px;box-shadow:0 1px 0 #0004}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+#bolo{width:min(320px,100%);margin:70px auto 0;position:relative}
+#velas{display:flex;justify-content:space-evenly;padding:0 34px;height:90px;align-items:flex-end}
+.vela{width:34px;height:90px;border:0;background:none;position:relative;cursor:pointer}
+.vela:before{content:"";position:absolute;bottom:0;left:11px;width:12px;height:55px;border-radius:4px;background:repeating-linear-gradient(45deg,#fff 0 6px,var(--pink) 6px 12px)}
+.vela:after{content:"";position:absolute;bottom:58px;left:8px;width:18px;height:28px;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff,#ffd000 45%,#ff6a00);box-shadow:0 0 24px 8px #ffb000aa;animation:chama .25s infinite alternate}
+.vela.off:after{width:8px;height:8px;left:13px;background:#999;box-shadow:none;animation:fumaca 1.2s forwards}
+.andar{height:70px;border-radius:18px 18px 6px 6px;background:linear-gradient(#fff3d6 0 20px,#7a3b1c 20px)}
+.andar.topo{margin:0 34px}
+.prato{height:14px;margin:0 -10px;border-radius:99px;background:#fff;box-shadow:0 10px 20px #0004}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.balao{position:fixed;bottom:-100px;border:0;background:none;font-size:3.6rem;z-index:3;cursor:pointer;animation:sobe linear forwards}
+#som{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:0;background:#fff;font-size:1.4rem;z-index:4;cursor:pointer}
+@keyframes entra{from{opacity:0;scale:.4;rotate:-6deg}}
+@keyframes balanca{from{rotate:-7deg}to{rotate:7deg}}
+@keyframes flutua{50%{translate:0 -12px;rotate:2deg}}
+@keyframes pulsa{50%{scale:1.18}}
+@keyframes aparece{to{opacity:1}}
+@keyframes chama{to{scale:.88 1.12;rotate:5deg}}
+@keyframes fumaca{to{translate:6px -45px;scale:2.5;opacity:0}}
+@keyframes sobe{to{transform:translateY(-125vh) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.carta p span{opacity:1}.balao,canvas{display:none}}
+</style>
+</head>
+<body>
+<div id="bandeirinhas" aria-hidden="true"></div>
+<canvas id="c"></canvas>
+
+<section class="tela on" id="t1">
+  <h1>Nesquik, chegou uma cartinha!</h1>
+  <button id="env" aria-label="Abrir a cartinha"><span class="papel">🎂</span><span class="frente"></span><span class="aba"></span><span class="selo">❤️</span></button>
+  <p><strong>Toca no envelope pra abrir (aumenta o som 🔊)</strong></p>
+</section>
+
+<section class="tela" id="t2">
+  <div class="carta">
+    <h2>Feliz aniversário, Nesquik!! 🥳🎉</h2>
+    <p id="texto">Espero que teu dia seja incrível, cheio de coisas boas e momentos felizes. Te desejo muita saúde, felicidade, sucesso e que você consiga realizar tudo aquilo que deseja. Que nunca faltem motivos pra sorrir e pessoas boas ao teu redor. Continua sendo essa pessoa divertida e especial. Aproveita muito teu dia, porque você merece! ❤️🎂</p>
+    <button class="btn" id="irBolo">Agora vem o bolo 🎂</button>
+  </div>
+</section>
+
+<section class="tela" id="t3">
+  <h2 id="titulo">Faz um pedido, Nesquik!</h2>
+  <p id="dica" aria-live="polite"><strong>Toca em cada vela pra apagar</strong></p>
+  <div id="bolo"><div id="velas"></div><div class="andar topo"></div><div class="andar"></div><div class="prato"></div></div>
+  <button class="btn" id="denovo" hidden>Ver a cartinha de novo</button>
+</section>
+
+<button id="som" aria-label="Ligar ou desligar o som">🔊</button>
+
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+const cores=['#ff3d7f','#ffd93b','#29d1e8','#7be043','#ff8a2a','#a86bff','#ffffff'];
+let p=[],rodando=false,audio,mudo=false;
+const sorte=a=>a[Math.random()*a.length|0];
+function size(){c.width=innerWidth;c.height=innerHeight}
+addEventListener('resize',size);size();
+for(let i=0;i<14;i++){const b=document.createElement('i');b.style.background=cores[i%6];b.style.animationDelay=-i*.3+'s';$('bandeirinhas').appendChild(b)}
+
+let master,reverb,ruido,musica;
+function ctx(){
+  if(audio){if(!mudo)audio.resume();return audio}
+  try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  const sr=audio.sampleRate,comp=audio.createDynamicsCompressor();
+  master=audio.createGain();master.gain.value=.8;master.connect(comp).connect(audio.destination);
+  const ir=audio.createBuffer(2,sr*1.8,sr);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
+  reverb=audio.createConvolver();reverb.buffer=ir;
+  const w=audio.createGain();w.gain.value=.3;reverb.connect(w).connect(master);
+  ruido=audio.createBuffer(1,sr*2,sr);const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return audio;
+}
+function saida(g,pan,eco,dest){
+  let n=g;
+  if(audio.createStereoPanner){const q=audio.createStereoPanner();q.pan.value=pan;g.connect(q);n=q}
+  n.connect(dest||master);
+  if(eco){const e=audio.createGain();e.gain.value=eco;n.connect(e).connect(reverb)}
+}
+function env(t,vol,ataque,dur){
+  const g=audio.createGain();g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+ataque);g.gain.exponentialRampToValueAtTime(.0001,t+dur);return g;
+}
+function tom(f,{q=0,dur=.3,vol=.2,tipo='sine',fim,pan=0,eco=.3,ataque=.005,dest}={}){
+  if(mudo||!ctx())return;
+  const t=audio.currentTime+q,o=audio.createOscillator(),g=env(t,vol,ataque,dur);
+  o.type=tipo;o.frequency.setValueAtTime(f,t);if(fim)o.frequency.exponentialRampToValueAtTime(fim,t+dur);
+  o.connect(g);saida(g,pan,eco,dest);o.start(t);o.stop(t+dur+.05);
+}
+function chiado({q=0,dur=.2,vol=.3,tipo='bandpass',f=2000,fim,Q=1,pan=0,eco=.2,ataque=.003}={}){
+  if(mudo||!ctx())return;
+  const t=audio.currentTime+q,o=audio.createBufferSource(),fl=audio.createBiquadFilter(),g=env(t,vol,ataque,dur);
+  o.buffer=ruido;o.loop=true;fl.type=tipo;fl.Q.value=Q;fl.frequency.setValueAtTime(f,t);
+  if(fim)fl.frequency.exponentialRampToValueAtTime(fim,t+dur);
+  o.connect(fl).connect(g);saida(g,pan,eco);o.start(t,Math.random());o.stop(t+dur+.05);
+}
+const alea=(a,b)=>a+Math.random()*(b-a);
+const sfx={
+  lacre(){chiado({dur:.06,vol:.7,tipo:'highpass',f:2500});for(let i=0;i<7;i++)chiado({q:alea(.02,.18),dur:.025,vol:.35,f:alea(1800,5000),Q:4});tom(180,{dur:.12,fim:70,vol:.4})},
+  papel(q=0){for(let i=0;i<22;i++)chiado({q:q+i*.035+alea(0,.02),dur:alea(.03,.1),vol:alea(.06,.22),f:alea(2500,7500),Q:.8,pan:alea(-.3,.3)});chiado({q,dur:.8,vol:.12,f:900,fim:4500,ataque:.3})},
+  sinos(q=0){[1047,1319,1568,2093,2637].forEach((f,i)=>{tom(f,{q:q+i*.08,dur:1.4,vol:.11,pan:i*.3-.6,eco:.8});tom(f*2.76,{q:q+i*.08,dur:.4,vol:.03,eco:.8})})},
+  clique(){chiado({dur:.03,vol:.3,f:3000,Q:3});tom(420,{dur:.09,fim:900,vol:.18})},
+  estouro(pan=0){chiado({dur:.11,vol:1,tipo:'lowpass',f:9000,fim:700,pan,ataque:.001});tom(260,{dur:.1,fim:50,vol:.6,pan});for(let i=0;i<5;i++)chiado({q:alea(.04,.2),dur:.03,vol:.12,tipo:'highpass',f:4000,pan})},
+  canhao(q=0,pan=0){tom(150,{q,dur:.3,fim:40,vol:.7,pan});chiado({q,dur:.35,vol:.6,tipo:'lowpass',f:5000,fim:300,pan});for(let i=0;i<25;i++)chiado({q:q+alea(.15,1.3),dur:.02,vol:alea(.03,.12),f:alea(3000,9000),Q:2,pan:alea(-.8,.8)})},
+  sopro(){chiado({dur:.45,vol:.55,f:700,fim:300,Q:.7,ataque:.08});chiado({q:.05,dur:.35,vol:.15,tipo:'highpass',f:3000,ataque:.1});chiado({q:.35,dur:.6,vol:.07,tipo:'highpass',f:6000,ataque:.05})},
+  subida(pan){tom(500,{dur:.65,fim:1900,vol:.07,pan,ataque:.2});chiado({dur:.65,vol:.09,f:1200,fim:5000,Q:3,pan,ataque:.3})},
+  explosao(pan){tom(110,{dur:.9,fim:28,vol:.8,pan,eco:.6});chiado({dur:1.2,vol:.7,tipo:'lowpass',f:3500,fim:90,pan,eco:.9});for(let i=0;i<45;i++)chiado({q:alea(.2,1.6),dur:alea(.01,.035),vol:alea(.05,.25),f:alea(2000,8000),Q:3,pan:pan+alea(-.2,.2),eco:.5})},
+  aplausos(q=0){for(let i=0;i<320;i++){const x=Math.random();chiado({q:q+x*4,dur:alea(.025,.07),vol:alea(.05,.2)*(x<.15?x/.15:1-(x-.15)*.9),f:alea(900,2600),Q:1.5,pan:alea(-.9,.9),eco:.4})}
+    for(let i=0;i<6;i++){const f=alea(500,900);tom(f,{q:q+alea(.1,2),dur:alea(.4,.8),fim:f*alea(1.3,1.8),vol:.04,tipo:'triangle',pan:alea(-.9,.9),ataque:.15,eco:.8})}}
+};
+function parabens(){
+  if(mudo||!ctx())return;
+  if(musica)musica.disconnect();
+  musica=audio.createGain();musica.connect(master);
+  const n=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,2]];
+  let t=.3;for(const [f,d] of n){
+    const o={q:t,dest:musica,eco:0};
+    tom(f*2,{...o,dur:1.1,vol:.16});tom(f*4,{...o,dur:.5,vol:.05});tom(f*5.95,{...o,dur:.12,vol:.025});tom(f/2,{...o,dur:d*.5,vol:.1,tipo:'triangle'});
+    t+=d*.46;
+  }
+}
+
+function add(o){p.push(o);if(!rodando){rodando=true;requestAnimationFrame(draw)}}
+function confete(px,py,n){for(let i=0;i<n;i++)add({x:px,y:py,vx:(Math.random()-.5)*17,vy:-Math.random()*18-2,r:Math.random()*6,s:6+Math.random()*8,c:sorte(cores),vida:260})}
+function fogo(){
+  const px=innerWidth*(.15+Math.random()*.7),py=innerHeight*(.12+Math.random()*.35),cor=sorte(cores.slice(0,6));
+  const pan=px/innerWidth*1.6-.8;sfx.subida(pan);
+  setTimeout(()=>{sfx.explosao(pan);
+  for(let i=0;i<70;i++){const a=i/70*6.283,v=2+Math.random()*5;add({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:cor,vida:60,f:1})}
+  },650);
+}
+function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  p=p.filter(o=>o.vida-->0&&o.y<c.height+20);
+  for(const o of p){
+    o.vx*=.975;o.vy+=o.f?.08:.35;if(!o.f){o.vy=Math.min(o.vy,4);o.r+=.12;o.x+=Math.sin(o.r)}
+    o.x+=o.vx;o.y+=o.vy;x.fillStyle=o.c;
+    if(o.f){x.globalAlpha=o.vida/60;x.beginPath();x.arc(o.x,o.y,3,0,6.3);x.fill();x.globalAlpha=1}
+    else{x.save();x.translate(o.x,o.y);x.rotate(o.r);x.fillRect(-o.s/2,-o.s/4,o.s,o.s/2*Math.abs(Math.cos(o.r))+2);x.restore()}
+  }
+  if(p.length)requestAnimationFrame(draw);else rodando=false;
+}
+function balao(){
+  const b=document.createElement('button');b.className='balao';b.textContent='🎈';b.setAttribute('aria-label','Estourar balão');
+  b.style.left=Math.random()*82+'%';b.style.animationDuration=6+Math.random()*5+'s';b.style.filter='hue-rotate('+Math.random()*360+'deg)';
+  b.onpointerdown=b.onclick=()=>{const r=b.getBoundingClientRect();confete(r.x+r.width/2,r.y+r.height/2,30);sfx.estouro(r.x/innerWidth*1.6-.8);b.remove()};
+  b.onanimationend=()=>b.remove();document.body.appendChild(b);
+}
+function baloes(n){for(let i=0;i<n;i++)setTimeout(balao,i*350)}
+function tela(id){document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on',t.id===id));scrollTo(0,0)}
+function chuva(){sfx.canhao();sfx.canhao(.3,-.8);sfx.canhao(.6,.8);confete(innerWidth/2,innerHeight*.65,170);setTimeout(()=>confete(0,innerHeight*.8,90),300);setTimeout(()=>confete(innerWidth,innerHeight*.8,90),600)}
+
+const t=$('texto');
+t.innerHTML=t.textContent.split(' ').map((w,i)=>`<span style="animation-delay:${.6+i*.09}s">${w}</span>`).join(' ');
+
+$('env').onclick=()=>{
+  const e=$('env');if(e.classList.contains('open'))return;
+  e.classList.add('open');sfx.lacre();sfx.papel(.35);sfx.sinos(1);
+  setTimeout(()=>{tela('t2');chuva();baloes(8)},1400);
+};
+$('irBolo').onclick=()=>{
+  sfx.clique();
+  tela('t3');$('titulo').textContent='Faz um pedido, Nesquik!';$('dica').innerHTML='<strong>Toca em cada vela pra apagar</strong>';$('denovo').hidden=true;
+  const v=$('velas');v.innerHTML='';
+  for(let i=0;i<5;i++){
+    const b=document.createElement('button');b.className='vela';b.setAttribute('aria-label','Apagar vela '+(i+1));
+    b.onclick=()=>{
+      if(b.classList.contains('off'))return;
+      b.classList.add('off');sfx.sopro();
+      if(!v.querySelector('.vela:not(.off)'))final();
+    };
+    v.appendChild(b);
+  }
+  parabens();
+};
+function final(){
+  $('titulo').textContent='Parabéns, Nesquik!! 🥳';$('dica').innerHTML='<strong>Que teu pedido se realize ✨</strong>';$('denovo').hidden=false;
+  if(musica)musica.disconnect();chuva();sfx.sinos(.2);sfx.aplausos(.4);baloes(14);for(let i=0;i<12;i++)setTimeout(fogo,i*450);
+}
+$('denovo').onclick=()=>{sfx.clique();sfx.papel();tela('t2')};
+$('som').onclick=()=>{mudo=!mudo;$('som').textContent=mudo?'🔇':'🔊';if(audio)mudo?audio.suspend():audio.resume()};
+</script>
+</body>
+</html>
